@@ -1,0 +1,16 @@
+logLevel: info
+
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+
+paths:
+  "~^live/([^/]+)$":
+    runOnDemand: >
+      gst-launch-1.0 -q
+      multifilesrc location=/tmp/${G1}.ts loop=true !
+      tsdemux ! h264parse !
+      rtspclientsink location=rtsp://127.0.0.1:8554/${MTX_PATH} protocols=tcp
+    runOnDemandRestart: yes
+    runOnDemandCloseAfter: 0s
+    runOnDemandStartTimeout: 15s
